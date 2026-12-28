@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Materials — RGUKT RK Valley Smart Student Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand-row">
+        <a class="brand-link" href="/dashboard">
+          <img class="brand-logo-img sm" src="/static/images/rgukt-logo.png" alt="RGUKT College Logo" />
+          <div class="brand-text-block">
+            <p class="brand-title">RGUKT RK Valley</p>
+            <p class="brand-subtitle">Smart Student Assistant</p>
+          </div>
+        </a>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <nav id="sideNav" class="nav-menu">
+        <a id="dashLink" class="nav-item" href="/dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" href="/chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke-linejoin="round"/></svg>
+          <span>AI Chatbot</span>
+        </a>
+        <a class="nav-item active" href="/documents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Study Materials</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <div id="sidebarUserName" class="user-mini-name">User</div>
+          <div id="sidebarUserMeta" class="user-mini-meta">—</div>
+        </div>
+        <button id="logoutBtn" class="btn btn-soft btn-sm btn-block" type="button">Logout</button>
+      </div>
+    </aside>
+
+    <main class="portal-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open sidebar">☰</button>
+          <div>
+            <h1 class="topbar-title">Study Materials &amp; Official PDFs</h1>
+            <div class="topbar-sub">Documents uploaded by RGUKT RK Valley administrators</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <a id="adminManageBtn" class="btn btn-outline btn-sm hidden" href="/admin">Manage / Upload PDFs</a>
+          <a class="btn btn-primary btn-sm" href="/chat">Ask About PDFs</a>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <div class="panel-card">
+          <div class="panel-header" style="flex-wrap:wrap;">
+            <h3>Document Library</h3>
+            <input id="searchInput" class="input-control" style="max-width:300px;" type="search" placeholder="Search PDF filename..." />
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Document Name</th>
+                  <th>Pages</th>
+                  <th>Size</th>
+                  <th>Status</th>
+                  <th>Uploaded</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="docsTableBody">
+                <tr><td colspan="6" style="text-align:center;color:var(--text-secondary);">Loading documents...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Preview modal -->
+  <div id="previewModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="previewBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="previewTitle">Extracted Text Preview</h3>
+        <button id="previewClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="previewBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/common.js"></script>
+  <script>
+    RGUKT.setupMobileDrawer();
+    document.getElementById("logoutBtn").addEventListener("click", () => RGUKT.logoutAndRedirect("/"));
+    document.getElementById("previewBackdrop").addEventListener("click", () => document.getElementById("previewModal").classList.add("hidden"));
+    document.getElementById("previewClose").addEventListener("click", () => document.getElementById("previewModal").classList.add("hidden"));
+
+    async function openPreview(doc) {
+      document.getElementById("previewTitle").textContent = doc.original_filename;
+      const body = document.getElementById("previewBody");
+      body.innerHTML = `<div class="empty-state">Loading extracted text...</div>`;
+      document.getElementById("previewModal").classList.remove("hidden");
+      try {
+        const chunks = await RGUKT.apiFetch(`/api/documents/${doc.id}/chunks`);
+        if (!chunks.length) {
+          body.innerHTML = `<div class="empty-state">No extracted text chunks available.</div>`;
+          return;
+        }
+        body.innerHTML = chunks.map((c) => `
+          <div style="border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--bg);font-size:0.84rem;white-space:pre-wrap;">
+            <div style="font-size:0.74rem;font-weight:700;color:var(--maroon);margin-bottom:4px;">Page ${c.page_number} · Chunk ${c.chunk_index + 1}</div>
+            ${RGUKT.escapeHtml(c.content)}
+          </div>
+        `).join("");
+      } catch (err) {
+        body.innerHTML = `<div class="alert-box alert-error">${RGUKT.escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function loadDocs(q = "") {
+      const tbody = document.getElementById("docsTableBody");
+      try {
+        const url = q ? `/api/documents?q=${encodeURIComponent(q)}` : "/api/documents";
+        const docs = await RGUKT.apiFetch(url);
+        if (!docs.length) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:24px;">No documents found.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = "";
+        docs.forEach((doc) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${RGUKT.escapeHtml(doc.original_filename)}</strong></td>
+            <td>${doc.page_count}</td>
+            <td>${RGUKT.formatBytes(doc.file_size_bytes)}</td>
+            <td><span class="badge ${doc.status === "processed" ? "badge-success" : "badge-warning"}">${RGUKT.escapeHtml(doc.status)}</span></td>
+            <td>${RGUKT.formatDate(doc.uploaded_at)}</td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-soft btn-sm" type="button">Preview</button>
+                <a class="btn btn-primary btn-sm" href="/api/documents/${doc.id}/download">Download</a>
+              </div>
+            </td>
+          `;
+          tr.querySelector("button").addEventListener("click", () => openPreview(doc));
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        RGUKT.showToast(err.message, "error");
+      }
+    }
+
+    let timer = null;
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => loadDocs(e.target.value.trim()), 200);
+    });
+
+    async function init() {
+      const user = await RGUKT.fetchCurrentUser();
+      if (!user) {
+        window.location.href = "/login";
+        return;
+      }
+      document.getElementById("sidebarUserName").textContent = user.full_name;
+      document.getElementById("sidebarUserMeta").textContent = user.role === "ADMIN" ? "Administrator" : (user.student_id || user.email);
+      if (user.role === "ADMIN") {
+        document.getElementById("dashLink").href = "/admin";
+        document.getElementById("adminManageBtn").classList.remove("hidden");
+      }
+      await loadDocs();
+    }
+
+    init();
+  </script>
+</body>
+</html>

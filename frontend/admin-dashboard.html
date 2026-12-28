@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — RGUKT RK Valley Smart Student Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Administrator navigation">
+      <div class="sidebar-brand-row">
+        <a class="brand-link" href="/admin">
+          <img class="brand-logo-img sm" src="/static/images/rgukt-logo.png" alt="RGUKT College Logo" />
+          <div class="brand-text-block">
+            <p class="brand-title">RGUKT RK Valley</p>
+            <p class="brand-subtitle">Smart Student Assistant</p>
+          </div>
+        </a>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" type="button" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" type="button" data-view="documents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Manage Documents</span>
+        </button>
+        <button class="nav-item" type="button" data-view="upload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M12 4l-4 4M12 4l4 4" stroke-linecap="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round"/></svg>
+          <span>Upload PDF</span>
+        </button>
+        <button class="nav-item" type="button" data-view="students">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          <span>Registered Students</span>
+        </button>
+        <button class="nav-item" type="button" data-view="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round"/></svg>
+          <span>Analytics</span>
+        </button>
+        <button class="nav-item" type="button" data-view="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0" stroke-linecap="round"/></svg>
+          <span>My Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="btn btn-outline btn-sm btn-block" href="/chat">Open AI Chatbot</a>
+        <div class="user-mini-card">
+          <div id="sidebarAdminName" class="user-mini-name">Administrator</div>
+          <div id="sidebarAdminMeta" class="user-mini-meta">ADMIN</div>
+        </div>
+        <button id="logoutBtn" class="btn btn-soft btn-sm btn-block" type="button">Logout</button>
+      </div>
+    </aside>
+
+    <main class="portal-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open sidebar">☰</button>
+          <div>
+            <h1 class="topbar-title">Administrator Portal</h1>
+            <div class="topbar-sub">RGUKT RK Valley · Manage Knowledge Base &amp; Students</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="badge badge-maroon">ADMIN ACCESS</span>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <!-- Dashboard Overview -->
+        <section id="view-dashboard" class="admin-view">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Registered Students</div>
+              <div id="statStudents" class="stat-value">0</div>
+              <div class="stat-sub">Active student accounts</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Uploaded PDFs</div>
+              <div id="statDocs" class="stat-value">0</div>
+              <div id="statChunks" class="stat-sub">0 searchable chunks</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Chat Sessions</div>
+              <div id="statSessions" class="stat-value">0</div>
+              <div id="statMessages" class="stat-sub">0 total messages</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Verified FAQs</div>
+              <div id="statFaqs" class="stat-value">0</div>
+              <div id="statLegacy" class="stat-sub">Legacy chats preserved</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid" style="margin-top:20px;">
+            <article class="panel-card">
+              <div class="panel-header">
+                <h3>Recently Uploaded Documents</h3>
+                <button class="btn btn-primary btn-sm" type="button" onclick="switchView('upload')">+ Upload PDF</button>
+              </div>
+              <div id="recentDocsBox" class="item-list">
+                <div class="empty-state">No PDFs uploaded yet.</div>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-header">
+                <h3>Recent Portal Activity</h3>
+              </div>
+              <div id="recentActivityBox" class="item-list">
+                <div class="empty-state">No activity recorded yet.</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Manage Documents -->
+        <section id="view-documents" class="admin-view hidden">
+          <div class="panel-card">
+            <div class="panel-header" style="flex-wrap:wrap;">
+              <h3>Manage PDF Documents</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="docSearch" class="input-control" style="max-width:240px;" type="search" placeholder="Search documents..." />
+                <button class="btn btn-primary btn-sm" type="button" onclick="switchView('upload')">+ Upload PDF</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Filename</th>
+                    <th>Pages</th>
+                    <th>Chunks</th>
+                    <th>Size</th>
+                    <th>Status</th>
+                    <th>Uploaded</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminDocsBody">
+                  <tr><td colspan="7" style="text-align:center;">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Upload PDF -->
+        <section id="view-upload" class="admin-view hidden">
+          <div class="panel-card" style="max-width:740px;">
+            <div class="panel-header">
+              <h3>Upload Official PDF Document</h3>
+              <span class="badge badge-maroon">Admin Only</span>
+            </div>
+            <p style="margin:0 0 16px;font-size:0.9rem;color:var(--text-secondary);">
+              Uploaded PDFs are validated, extracted page-by-page using PyMuPDF, saved to SQLite, and immediately become searchable by students in the AI Chatbot and Study Materials library.
+            </p>
+
+            <div id="uploadDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF file">
+              <input id="uploadFileInput" type="file" accept=".pdf,application/pdf" hidden />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 16V4M12 4l-4 4M12 4l4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round"/>
+              </svg>
+              <h4>Drag &amp; drop a PDF here, or click to browse</h4>
+              <p>Validates real PDF content, extension, filename, and maximum file size (15 MB).</p>
+            </div>
+
+            <div id="uploadAlert" class="alert-box hidden" style="margin-top:16px;"></div>
+          </div>
+        </section>
+
+        <!-- Registered Students -->
+        <section id="view-students" class="admin-view hidden">
+          <div class="panel-card">
+            <div class="panel-header" style="flex-wrap:wrap;">
+              <h3>Registered Students</h3>
+              <input id="studentSearch" class="input-control" style="max-width:260px;" type="search" placeholder="Search name, ID, or email..." />
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Full Name</th>
+                    <th>Student ID</th>
+                    <th>Email</th>
+                    <th>Chats</th>
+                    <th>Registered</th>
+                    <th>Last Login</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsBody">
+                  <tr><td colspan="6" style="text-align:center;">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Analytics -->
+        <section id="view-analytics" class="admin-view hidden">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Chat Activity (Last 7 Days)</h3>
+              <span class="badge badge-maroon">Messages per day</span>
+            </div>
+            <div id="dailyChart" class="bar-chart"></div>
+          </div>
+
+          <div class="panel-card" style="margin-top:20px;">
+            <div class="panel-header">
+              <h3>System Summary</h3>
+            </div>
+            <div id="analyticsSummary" class="item-list"></div>
+          </div>
+        </section>
+
+        <!-- Profile -->
+        <section id="view-profile" class="admin-view hidden">
+          <div class="panel-card" style="max-width:580px;">
+            <div class="panel-header">
+              <h3>Administrator Profile</h3>
+              <span class="badge badge-maroon">ADMIN</span>
+            </div>
+            <div class="item-list">
+              <div class="list-row"><span class="list-row-meta">Full Name</span><strong id="profName">—</strong></div>
+              <div class="list-row"><span class="list-row-meta">Username</span><strong id="profUsername">—</strong></div>
+              <div class="list-row"><span class="list-row-meta">Email</span><strong id="profEmail">—</strong></div>
+              <div class="list-row"><span class="list-row-meta">Last Login</span><strong id="profLastLogin">—</strong></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/common.js"></script>
+  <script>
+    const drawer = RGUKT.setupMobileDrawer();
+    document.getElementById("logoutBtn").addEventListener("click", () => RGUKT.logoutAndRedirect("/admin/login"));
+
+    function switchView(viewName) {
+      document.querySelectorAll("[data-view]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      document.querySelectorAll(".admin-view").forEach((el) => {
+        el.classList.toggle("hidden", el.id !== `view-${viewName}`);
+      });
+      if (drawer) drawer.close();
+    }
+
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    async function loadStats() {
+      const stats = await RGUKT.apiFetch("/api/admin/stats");
+      document.getElementById("statStudents").textContent = String(stats.total_students);
+      document.getElementById("statDocs").textContent = String(stats.total_documents);
+      document.getElementById("statChunks").textContent = `${stats.total_chunks} searchable chunks`;
+      document.getElementById("statSessions").textContent = String(stats.total_chat_sessions);
+      document.getElementById("statMessages").textContent = `${stats.total_messages} total messages`;
+      document.getElementById("statFaqs").textContent = String(stats.total_faqs);
+      document.getElementById("statLegacy").textContent = `${stats.legacy_unowned_sessions} legacy session(s) preserved`;
+
+      // Recent docs
+      const docsBox = document.getElementById("recentDocsBox");
+      if (!stats.recent_documents.length) {
+        docsBox.innerHTML = `<div class="empty-state">No PDFs uploaded yet.</div>`;
+      } else {
+        docsBox.innerHTML = stats.recent_documents.map((d) => `
+          <div class="list-row">
+            <div style="min-width:0;">
+              <div class="list-row-title">${RGUKT.escapeHtml(d.original_filename)}</div>
+              <div class="list-row-meta">${d.page_count} pages · ${RGUKT.formatBytes(d.file_size_bytes)} · ${RGUKT.formatDate(d.uploaded_at)}</div>
+            </div>
+            <span class="badge ${d.status === "processed" ? "badge-success" : "badge-warning"}">${RGUKT.escapeHtml(d.status)}</span>
+          </div>
+        `).join("");
+      }
+
+      // Recent activity
+      const actBox = document.getElementById("recentActivityBox");
+      if (!stats.recent_activity.length) {
+        actBox.innerHTML = `<div class="empty-state">No activity recorded yet.</div>`;
+      } else {
+        actBox.innerHTML = stats.recent_activity.slice(0, 8).map((a) => `
+          <div class="list-row">
+            <div style="min-width:0;">
+              <div class="list-row-title">${RGUKT.escapeHtml(a.details || a.action)}</div>
+              <div class="list-row-meta">${RGUKT.escapeHtml(a.user_name)} · ${RGUKT.formatDateTime(a.created_at)}</div>
+            </div>
+            <span class="badge badge-maroon">${RGUKT.escapeHtml(a.action.replace(/_/g, " "))}</span>
+          </div>
+        `).join("");
+      }
+
+      // 7-day bar chart
+      const chart = document.getElementById("dailyChart");
+      const maxVal = Math.max(1, ...stats.daily_messages.map((p) => p.messages));
+      chart.innerHTML = stats.daily_messages.map((p) => {
+        const pct = Math.max(3, Math.round((p.messages / maxVal) * 100));
+        return `
+          <div class="bar-col">
+            <div class="bar-count">${p.messages}</div>
+            <div class="bar-fill" style="height:${pct}%;"></div>
+            <div class="bar-label">${RGUKT.escapeHtml(p.label)}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("analyticsSummary").innerHTML = `
+        <div class="list-row"><span class="list-row-meta">Total searchable PDF chunks</span><strong>${stats.total_chunks}</strong></div>
+        <div class="list-row"><span class="list-row-meta">Preserved legacy unowned chat sessions</span><strong>${stats.legacy_unowned_sessions}</strong></div>
+        <div class="list-row"><span class="list-row-meta">Total student &amp; assistant messages</span><strong>${stats.total_messages}</strong></div>
+      `;
+    }
+
+    async function loadDocuments(q = "") {
+      const tbody = document.getElementById("adminDocsBody");
+      const url = q ? `/api/documents?q=${encodeURIComponent(q)}` : "/api/documents";
+      const docs = await RGUKT.apiFetch(url);
+      if (!docs.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-secondary);">No PDF documents uploaded yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = "";
+      docs.forEach((doc) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${RGUKT.escapeHtml(doc.original_filename)}</strong></td>
+          <td>${doc.page_count}</td>
+          <td>${doc.chunk_count}</td>
+          <td>${RGUKT.formatBytes(doc.file_size_bytes)}</td>
+          <td><span class="badge ${doc.status === "processed" ? "badge-success" : "badge-warning"}">${RGUKT.escapeHtml(doc.status)}</span></td>
+          <td>${RGUKT.formatDate(doc.uploaded_at)}</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a class="btn btn-soft btn-sm" href="/api/documents/${doc.id}/download">Download</a>
+              <button class="btn btn-danger btn-sm" type="button">Delete</button>
+            </div>
+          </td>
+        `;
+        tr.querySelector("button").addEventListener("click", async () => {
+          if (!confirm(`Delete "${doc.original_filename}" permanently?`)) return;
+          try {
+            await RGUKT.apiFetch(`/api/documents/${doc.id}`, { method: "DELETE" });
+            RGUKT.showToast("PDF deleted successfully.", "success");
+            await Promise.all([loadDocuments(document.getElementById("docSearch").value.trim()), loadStats()]);
+          } catch (err) {
+            RGUKT.showToast(err.message, "error");
+          }
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadStudents(q = "") {
+      const tbody = document.getElementById("studentsBody");
+      const url = q ? `/api/admin/students?q=${encodeURIComponent(q)}` : "/api/admin/students";
+      const rows = await RGUKT.apiFetch(url);
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-secondary);">No registered students found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((s) => `
+        <tr>
+          <td><strong>${RGUKT.escapeHtml(s.full_name)}</strong></td>
+          <td>${RGUKT.escapeHtml(s.student_id || "—")}</td>
+          <td>${RGUKT.escapeHtml(s.email)}</td>
+          <td>${s.chat_session_count}</td>
+          <td>${RGUKT.formatDate(s.created_at)}</td>
+          <td>${RGUKT.formatDateTime(s.last_login_at)}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Upload handling
+    const dropzone = document.getElementById("uploadDropzone");
+    const fileInput = document.getElementById("uploadFileInput");
+    const uploadAlert = document.getElementById("uploadAlert");
+
+    function setUploadMsg(text, kind) {
+      uploadAlert.textContent = text;
+      uploadAlert.className = `alert-box alert-${kind}`;
+    }
+
+    async function handlePdfUpload(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith(".pdf")) {
+        setUploadMsg("Only PDF (.pdf) files are allowed.", "error");
+        return;
+      }
+      setUploadMsg(`Uploading and extracting text from ${file.name}...`, "info");
+      const formData = new FormData();
+      formData.append("file", file);
+      try {
+        const doc = await RGUKT.apiFetch("/api/documents/upload", { method: "POST", body: formData });
+        setUploadMsg(`Success! Processed "${doc.original_filename}" (${doc.page_count} pages, ${doc.chunk_count} searchable chunks).`, "success");
+        RGUKT.showToast("PDF uploaded and indexed.", "success");
+        await Promise.all([loadStats(), loadDocuments()]);
+      } catch (err) {
+        setUploadMsg(err.message, "error");
+      } finally {
+        fileInput.value = "";
+      }
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener("change", () => handlePdfUpload(fileInput.files[0]));
+    ["dragenter", "dragover"].forEach((ev) => dropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    }));
+    ["dragleave", "drop"].forEach((ev) => dropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+    }));
+    dropzone.addEventListener("drop", (e) => handlePdfUpload(e.dataTransfer.files[0]));
+
+    let docTimer = null;
+    document.getElementById("docSearch").addEventListener("input", (e) => {
+      clearTimeout(docTimer);
+      docTimer = setTimeout(() => loadDocuments(e.target.value.trim()), 200);
+    });
+    let stuTimer = null;
+    document.getElementById("studentSearch").addEventListener("input", (e) => {
+      clearTimeout(stuTimer);
+      stuTimer = setTimeout(() => loadStudents(e.target.value.trim()), 200);
+    });
+
+    async function init() {
+      const user = await RGUKT.fetchCurrentUser();
+      if (!user || user.role !== "ADMIN") {
+        window.location.href = "/admin/login";
+        return;
+      }
+      document.getElementById("sidebarAdminName").textContent = user.full_name;
+      document.getElementById("sidebarAdminMeta").textContent = user.email;
+      document.getElementById("profName").textContent = user.full_name;
+      document.getElementById("profUsername").textContent = user.username || "—";
+      document.getElementById("profEmail").textContent = user.email;
+      document.getElementById("profLastLogin").textContent = RGUKT.formatDateTime(user.last_login_at);
+      await Promise.all([loadStats(), loadDocuments(), loadStudents()]);
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Environment variables & secrets (NEVER commit!)
+.env
+.env.local
+*.env
+
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+
+# Uploaded PDFs (keep folder via .gitkeep)
+data/pdfs/*.pdf
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local backups (may contain .env or chatbot.db)
+backups/
+data/pdfs/

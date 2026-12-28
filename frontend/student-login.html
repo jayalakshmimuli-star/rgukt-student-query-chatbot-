@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Login — RGUKT RK Valley Smart Student Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="auth-page">
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <a class="brand-link" href="/">
+        <img class="brand-logo-img" src="/static/images/rgukt-logo.png" alt="RGUKT College Logo" />
+        <div class="brand-text-block">
+          <p class="brand-title">RGUKT RK Valley</p>
+          <p class="brand-subtitle">Smart Student Assistant</p>
+        </div>
+      </a>
+      <nav class="nav-actions">
+        <a class="btn btn-soft btn-sm" href="/">Home</a>
+        <a class="btn btn-outline btn-sm" href="/admin/login">Admin Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card">
+      <h2>Student Login</h2>
+      <p class="auth-subtitle">Sign in with your Student ID or email address to access the AI assistant and study materials.</p>
+
+      <div id="errorAlert" class="alert-box alert-error hidden" role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="identifier">Student ID or Email</label>
+          <input class="input-control" id="identifier" type="text" required autocomplete="username" placeholder="e.g., R200123 or student@rgukt.in" />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input class="input-control" id="password" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+            <button class="toggle-pw-btn" type="button" data-toggle-password="password">Show</button>
+          </div>
+        </div>
+
+        <button id="submitBtn" class="btn btn-primary btn-block" type="submit">Sign In</button>
+      </form>
+
+      <div class="auth-footer-links">
+        <p>New student? <a href="/register"><strong>Create a student account</strong></a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>RGUKT RK Valley — Smart Student Assistant</p>
+  </footer>
+
+  <script src="/static/common.js"></script>
+  <script>
+    RGUKT.setupPasswordToggles();
+
+    const form = document.getElementById("loginForm");
+    const errBox = document.getElementById("errorAlert");
+    const submitBtn = document.getElementById("submitBtn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.classList.add("hidden");
+
+      const identifier = document.getElementById("identifier").value.trim();
+      const password = document.getElementById("password").value;
+      if (!identifier || !password) {
+        errBox.textContent = "Please enter both your Student ID/email and password.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in...";
+      try {
+        const res = await RGUKT.apiFetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier, password }),
+        });
+        window.location.href = res.redirect_url || "/dashboard";
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign In";
+      }
+    });
+  </script>
+</body>
+</html>

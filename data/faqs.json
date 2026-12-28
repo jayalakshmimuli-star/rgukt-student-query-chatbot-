@@ -1,0 +1,72 @@
+[
+  {
+    "category": "About Campus",
+    "question": "What is IIIT RGUKT RK Valley?",
+    "answer": "RGUKT RK Valley (Rajiv Gandhi University of Knowledge Technologies, RK Valley campus) is a university campus in Andhra Pradesh, India, focused on science and engineering education, notably the integrated 6-year program combining Pre-University Course (PUC) and B.Tech. For official campus announcements, leadership contacts, or current academic notices, please check the official RGUKT RK Valley website or upload the latest campus handbook PDF.",
+    "keywords": "rgukt rk valley iiit about campus rkv university integrated puc btech andhra pradesh",
+    "source_label": "General Campus Overview (Verify current details on official notices)"
+  },
+  {
+    "category": "Using This Assistant",
+    "question": "What can RGUKT RK Valley Smart Student Assistant help me with?",
+    "answer": "This assistant helps with: (1) General college and study questions (programming, math, science, exam preparation, resume/project tips), (2) Answering questions from the built-in FAQ knowledge base, and (3) Reading and searching PDF documents you upload (such as official circulars, academic calendars, syllabi, or handbooks) with page-level source citations.",
+    "keywords": "help features capabilities assistant chatbot what can you do",
+    "source_label": "Assistant User Guide"
+  },
+  {
+    "category": "Using This Assistant",
+    "question": "How do I get accurate answers about official RGUKT circulars and rules?",
+    "answer": "Open the Documents tab in the sidebar and upload the official RGUKT RK Valley PDF (for example, an academic calendar, exam notification, syllabus, or hostel rulebook). This assistant extracts the text using PyMuPDF, cites the exact filename and page number, and is instructed never to invent official rules that are missing from uploaded documents or FAQs.",
+    "keywords": "pdf upload circular rules handbook calendar syllabus verify sources accurate",
+    "source_label": "Assistant User Guide"
+  },
+  {
+    "category": "Academics & Exams",
+    "question": "Where can I check official exam schedules, attendance rules, and grading policies?",
+    "answer": "This assistant does not store hardcoded attendance percentages, exam dates, or grading cutoffs because official policies can change by semester and academic regulation. Please check the latest circular from the RGUKT RK Valley Academic Section / Examination Cell, or upload the official academic regulations PDF in the Documents tab so I can search it for you.",
+    "keywords": "exam schedule timetable attendance grading credits cgpa sgpa rules policy regulation mid sem end sem",
+    "source_label": "Policy Verification Note (No hardcoded official rules)"
+  },
+  {
+    "category": "Fees & Scholarships",
+    "question": "What are the current tuition fees, mess fees, or scholarship eligibility rules?",
+    "answer": "Exact fee amounts, payment deadlines, and scholarship eligibility rules depend on official university notifications and government guidelines for the current academic year. Please verify them from the official RGUKT RK Valley Finance/Scholarship Office or upload the official fee/scholarship circular PDF here for quick lookup.",
+    "keywords": "fee tuition mess hostel scholarship jvd reimbursement payment deadline",
+    "source_label": "Policy Verification Note (No hardcoded official rules)"
+  },
+  {
+    "category": "Hostel & Campus Life",
+    "question": "What are the hostel rules, outpass procedures, or mess timings?",
+    "answer": "Hostel rules, gate/outpass procedures, and dining schedules can vary by block and academic period and may be updated via warden circulars. This starter FAQ intentionally does not list unverified timings or curfew rules. Upload the current hostel handbook or outpass circular PDF in the Documents tab, or check with your hostel warden/chief warden office.",
+    "keywords": "hostel outpass leave curfew mess dining timing warden room block",
+    "source_label": "Policy Verification Note (No hardcoded official rules)"
+  },
+  {
+    "category": "Library & Resources",
+    "question": "How do I find official library timings or borrowing limits?",
+    "answer": "Library hours, borrowing quotas, and renewal/fine rules are set by the campus Central Library and may change during exams or vacations. Please verify directly at the library notice board or official campus portal, or upload the library circular PDF to search it here.",
+    "keywords": "library books timing borrow return fine reading room",
+    "source_label": "Policy Verification Note (No hardcoded official rules)"
+  },
+  {
+    "category": "Placements & Careers",
+    "question": "How can I prepare for campus placements and internships?",
+    "answer": "For general preparation (not official campus placement eligibility rules): focus on data structures and algorithms, core CS/branch fundamentals, SQL/DBMS, operating systems, computer networks, building 2–3 strong projects, and practicing clear communication and resume writing. For official placement eligibility criteria, CGPA cutoffs, or company schedules, always check official Training & Placement Cell notices.",
+    "keywords": "placement internship resume interview dsa coding tpc training career",
+    "source_label": "General Student Guidance (Verify eligibility with T&P notices)"
+  },
+  {
+    "category": "Admissions & Transfers",
+    "question": "Where can I verify admission eligibility, counseling dates, or certificate requirements?",
+    "answer": "Admission rules, counseling dates, seat reservations, and required documents change every admission cycle. Always refer to the official RGUKT admissions portal and official press notifications rather than unofficial summaries. If you have downloaded the official admissions brochure PDF, upload it in the Documents tab and ask questions against it.",
+    "keywords": "admission counseling eligibility certificates documents seat cutoff brochure",
+    "source_label": "Policy Verification Note (No hardcoded official rules)"
+  },
+  {
+    "category": "Support & Contacts",
+    "question": "How do I reach the right department for official help?",
+    "answer": "This starter FAQ does not list unverified phone numbers or email addresses to avoid giving outdated contact details. Please check the official RGUKT RK Valley website or official student handbook for current office contacts (Academic Section, Examination Cell, Hostel Office, Scholarship Section, or Department HoD), or upload your campus directory PDF here.",
+    "keywords": "contact phone email office address hod dean director helpdesk grievance",
+    "source_label": "Policy Verification Note (No hardcoded official contacts)"
+  }
+]

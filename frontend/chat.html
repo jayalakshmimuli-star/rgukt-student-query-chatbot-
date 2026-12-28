@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Chatbot — RGUKT RK Valley Smart Student Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="portal-shell chat-mode">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Chat history sidebar">
+      <div class="sidebar-brand-row">
+        <a id="brandHomeLink" class="brand-link" href="/dashboard">
+          <img class="brand-logo-img sm" src="/static/images/rgukt-logo.png" alt="RGUKT College Logo" />
+          <div class="brand-text-block">
+            <p class="brand-title">RGUKT RK Valley</p>
+            <p class="brand-subtitle">Smart Student Assistant</p>
+          </div>
+        </a>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <button id="newChatBtn" class="btn btn-primary btn-block" type="button">+ New Chat</button>
+
+      <nav class="nav-menu" style="gap:2px;">
+        <a id="dashNavLink" class="nav-item" href="/dashboard" style="padding:7px 10px;font-size:0.84rem;">Dashboard</a>
+        <a class="nav-item" href="/documents" style="padding:7px 10px;font-size:0.84rem;">Study Materials</a>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+      <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-secondary);padding:0 4px;">
+        Chat History
+      </div>
+
+      <div id="sessionList" class="chat-history-list">
+        <div class="empty-state" style="padding:14px 10px;font-size:0.8rem;">No saved chats yet.</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <div id="sidebarUserName" class="user-mini-name">Student</div>
+          <div id="sidebarUserMeta" class="user-mini-meta">—</div>
+        </div>
+        <button id="logoutBtn" class="btn btn-soft btn-sm btn-block" type="button">Logout</button>
+      </div>
+    </aside>
+
+    <main class="portal-main" style="min-height:0;">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open sidebar">☰</button>
+          <div style="min-width:0;">
+            <h1 id="chatTitle" class="topbar-title">New Chat</h1>
+            <div class="topbar-sub">Streaming Gemini AI · Grounded in verified FAQs &amp; PDFs</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="statusBadge" class="badge badge-maroon"><span class="status-dot"></span><span id="statusText">Checking...</span></span>
+          <button id="clearChatBtn" class="btn btn-soft btn-sm hidden" type="button">Clear</button>
+        </div>
+      </header>
+
+      <section id="chatScroll" class="chat-scroll" aria-live="polite">
+        <div id="chatWelcome" class="chat-welcome">
+          <span class="badge badge-maroon">IIIT RGUKT RK Valley</span>
+          <h2>How can I help you today?</h2>
+          <p>
+            Ask academic, programming, or RGUKT campus questions. Official college details are strictly cited from verified FAQs and admin-uploaded PDF documents.
+          </p>
+
+          <div class="suggestion-grid">
+            <button class="suggestion-card" type="button" data-prompt="Explain Python programming basics with simple examples.">
+              <strong>Explain Python programming.</strong>
+              <span>Syntax, loops, functions, and lists</span>
+            </button>
+            <button class="suggestion-card" type="button" data-prompt="Help me understand Operating Systems concepts like processes, threads, and scheduling.">
+              <strong>Help me understand Operating Systems.</strong>
+              <span>Processes, threads, and CPU scheduling</span>
+            </button>
+            <button class="suggestion-card" type="button" data-prompt="What are the available study materials?">
+              <strong>What are the available study materials?</strong>
+              <span>Discover official uploaded PDFs</span>
+            </button>
+            <button class="suggestion-card" type="button" data-prompt="Where can I check official exam schedules, attendance rules, and grading policies?">
+              <strong>Answer questions about RGUKT using verified documents.</strong>
+              <span>Never invents official campus rules</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="messageStream" class="message-stream"></div>
+      </section>
+
+      <footer class="composer-area">
+        <form id="chatForm" class="composer-box">
+          <textarea
+            id="promptInput"
+            rows="1"
+            maxlength="4000"
+            placeholder="Ask a question about studies, coding, or verified RGUKT documents..."
+            aria-label="Message input"
+          ></textarea>
+          <button id="sendBtn" class="btn btn-primary btn-sm" type="submit" style="height:38px;padding:0 16px;">Send</button>
+        </form>
+        <p class="composer-disclaimer">
+          Always verify official RGUKT RK Valley fees, deadlines, and rules with official campus circulars.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/static/common.js"></script>
+  <script>
+    const state = {
+      user: null,
+      sessionId: null,
+      streaming: false,
+      lastPrompt: "",
+      sessions: [],
+    };
+
+    const drawer = RGUKT.setupMobileDrawer();
+    const els = {
+      sessionList: document.getElementById("sessionList"),
+      chatTitle: document.getElementById("chatTitle"),
+      clearChatBtn: document.getElementById("clearChatBtn"),
+      statusBadge: document.getElementById("statusBadge"),
+      statusText: document.getElementById("statusText"),
+      chatScroll: document.getElementById("chatScroll"),
+      chatWelcome: document.getElementById("chatWelcome"),
+      messageStream: document.getElementById("messageStream"),
+      chatForm: document.getElementById("chatForm"),
+      promptInput: document.getElementById("promptInput"),
+      sendBtn: document.getElementById("sendBtn"),
+    };
+
+    function scrollBottom() {
+      els.chatScroll.scrollTop = els.chatScroll.scrollHeight;
+    }
+
+    function autoResize() {
+      els.promptInput.style.height = "auto";
+      els.promptInput.style.height = `${Math.min(els.promptInput.scrollHeight, 150)}px`;
+    }
+
+    function buildSourcesElement(sources) {
+      if (!Array.isArray(sources) || !sources.length) return null;
+      const box = document.createElement("div");
+      box.className = "sources-box";
+      box.innerHTML = `<div class="sources-heading">Sources (${sources.length})</div>`;
+
+      sources.forEach((src) => {
+        const card = document.createElement("div");
+        card.className = "source-card";
+        const sub = src.type === "pdf" && src.page_number ? `Page ${src.page_number}` : (src.subtitle || "");
+        const badgeCls = src.type === "pdf" ? "badge-danger" : "badge-maroon";
+        card.innerHTML = `
+          <button class="source-toggle" type="button">
+            <div class="source-left">
+              <span class="badge ${badgeCls}" style="padding:2px 6px;font-size:0.66rem;text-transform:uppercase;">${RGUKT.escapeHtml(src.type)}</span>
+              <span class="source-title">${RGUKT.escapeHtml(src.title)}</span>
+            </div>
+            <span style="font-size:0.74rem;color:var(--text-secondary);flex-shrink:0;">${RGUKT.escapeHtml(sub)}</span>
+          </button>
+          <div class="source-excerpt">${RGUKT.escapeHtml(src.excerpt || "")}</div>
+        `;
+        card.querySelector(".source-toggle").addEventListener("click", () => card.classList.toggle("open"));
+        box.appendChild(card);
+      });
+      return box;
+    }
+
+    function createMessageRow(role, content, sources = [], mode = "gemini", createdAt = null, promptForRetry = "") {
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.innerHTML = content ? RGUKT.renderSafeMarkdown(content) : `<div class="typing-dots"><span></span><span></span><span></span></div>`;
+      row.appendChild(bubble);
+
+      const sourcesHolder = document.createElement("div");
+      sourcesHolder.style.width = "100%";
+      const builtSources = buildSourcesElement(sources);
+      if (builtSources) sourcesHolder.appendChild(builtSources);
+      row.appendChild(sourcesHolder);
+
+      const actions = document.createElement("div");
+      actions.className = "msg-actions";
+      row.appendChild(actions);
+
+      function renderMeta(finalContent, finalMode, finalTime) {
+        if (role === "user") {
+          actions.textContent = RGUKT.formatTime(finalTime || new Date().toISOString());
+          return;
+        }
+        const isFallback = finalMode && finalMode !== "gemini";
+        const tag = `<span class="badge ${isFallback ? "badge-warning" : "badge-success"}" style="padding:1px 7px;font-size:0.68rem;">${isFallback ? "Retrieval Mode" : "Gemini AI"}</span>`;
+        actions.innerHTML = `${tag} <span>${RGUKT.formatTime(finalTime || new Date().toISOString())}</span>`;
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "msg-action-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(finalContent);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+          } catch (_err) {
+            RGUKT.showToast("Could not copy text.", "error");
+          }
+        });
+        actions.appendChild(copyBtn);
+
+        if (isFallback && promptForRetry) {
+          const retryBtn = document.createElement("button");
+          retryBtn.type = "button";
+          retryBtn.className = "msg-action-btn";
+          retryBtn.textContent = "Retry";
+          retryBtn.addEventListener("click", () => sendStreamingMessage(promptForRetry));
+          actions.appendChild(retryBtn);
+        }
+      }
+
+      if (content) renderMeta(content, mode, createdAt);
+      return { row, bubble, sourcesHolder, renderMeta };
+    }
+
+    async function loadSessions() {
+      try {
+        state.sessions = await RGUKT.apiFetch("/api/sessions");
+        if (!state.sessions.length) {
+          els.sessionList.innerHTML = `<div class="empty-state" style="padding:12px;font-size:0.8rem;">No saved chats yet.</div>`;
+          return;
+        }
+        els.sessionList.innerHTML = "";
+        state.sessions.forEach((s) => {
+          const item = document.createElement("div");
+          item.className = `chat-session-item${s.id === state.sessionId ? " active" : ""}`;
+          item.innerHTML = `
+            <div class="chat-session-info">
+              <div class="chat-session-title">${RGUKT.escapeHtml(s.title)}</div>
+              <div class="chat-session-meta">${s.message_count} msg${s.message_count === 1 ? "" : "s"}</div>
+            </div>
+            <button class="icon-btn" type="button" style="width:26px;height:26px;font-size:0.75rem;" title="Delete chat">✕</button>
+          `;
+          item.addEventListener("click", () => openSession(s.id));
+          item.querySelector("button").addEventListener("click", async (e) => {
+            e.stopPropagation();
+            await deleteSession(s.id);
+          });
+          els.sessionList.appendChild(item);
+        });
+      } catch (err) {
+        RGUKT.showToast(err.message, "error");
+      }
+    }
+
+    async function openSession(sessionId) {
+      try {
+        const detail = await RGUKT.apiFetch(`/api/sessions/${sessionId}`);
+        state.sessionId = detail.id;
+        els.chatTitle.textContent = detail.title;
+        els.clearChatBtn.classList.remove("hidden");
+        els.messageStream.innerHTML = "";
+        if (detail.messages.length) {
+          els.chatWelcome.classList.add("hidden");
+          detail.messages.forEach((m) => {
+            const built = createMessageRow(m.role, m.content, m.sources, m.mode, m.created_at);
+            els.messageStream.appendChild(built.row);
+          });
+          scrollBottom();
+        } else {
+          els.chatWelcome.classList.remove("hidden");
+        }
+        await loadSessions();
+        if (drawer) drawer.close();
+      } catch (err) {
+        RGUKT.showToast(err.message, "error");
+      }
+    }
+
+    async function deleteSession(sessionId) {
+      try {
+        await RGUKT.apiFetch(`/api/sessions/${sessionId}`, { method: "DELETE" });
+        if (state.sessionId === sessionId) startNewChat();
+        await loadSessions();
+        RGUKT.showToast("Chat deleted.", "success");
+      } catch (err) {
+        RGUKT.showToast(err.message, "error");
+      }
+    }
+
+    function startNewChat() {
+      state.sessionId = null;
+      els.chatTitle.textContent = "New Chat";
+      els.clearChatBtn.classList.add("hidden");
+      els.messageStream.innerHTML = "";
+      els.chatWelcome.classList.remove("hidden");
+      loadSessions();
+      if (drawer) drawer.close();
+      els.promptInput.focus();
+    }
+
+    async function sendStreamingMessage(rawPrompt) {
+      const text = (rawPrompt ?? els.promptInput.value).trim();
+      if (!text || state.streaming) return;
+
+      state.streaming = true;
+      state.lastPrompt = text;
+      els.sendBtn.disabled = true;
+      els.promptInput.value = "";
+      autoResize();
+      els.chatWelcome.classList.add("hidden");
+
+      const userRow = createMessageRow("user", text, [], "user", new Date().toISOString());
+      els.messageStream.appendChild(userRow.row);
+
+      const aiRow = createMessageRow("assistant", "", [], "gemini", null, text);
+      els.messageStream.appendChild(aiRow.row);
+      scrollBottom();
+
+      let fullText = "";
+      let finalMode = "gemini";
+
+      try {
+        const resp = await fetch("/api/chat/stream", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, session_id: state.sessionId }),
+        });
+
+        if (resp.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        if (!resp.ok) {
+          throw new Error(`Server error (${resp.status})`);
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const blocks = buffer.split("\n\n");
+          buffer = blocks.pop() || "";
+
+          for (const block of blocks) {
+            const eventLine = block.split("\n").find((l) => l.startsWith("event:"));
+            const dataLine = block.split("\n").find((l) => l.startsWith("data:"));
+            if (!eventLine || !dataLine) continue;
+
+            const eventName = eventLine.slice(6).trim();
+            const data = JSON.parse(dataLine.slice(5).trim());
+
+            if (eventName === "sources") {
+              state.sessionId = data.session_id;
+              els.chatTitle.textContent = data.session_title;
+              els.clearChatBtn.classList.remove("hidden");
+              const sEl = buildSourcesElement(data.sources);
+              if (sEl) {
+                aiRow.sourcesHolder.innerHTML = "";
+                aiRow.sourcesHolder.appendChild(sEl);
+              }
+            } else if (eventName === "delta") {
+              if (data.replace) {
+                fullText = data.text || "";
+              } else {
+                fullText += data.text || "";
+              }
+              aiRow.bubble.innerHTML = RGUKT.renderSafeMarkdown(fullText);
+              scrollBottom();
+            } else if (eventName === "done") {
+              finalMode = data.mode || "gemini";
+              const msgObj = data.assistant_message;
+              const finalContent = (msgObj && msgObj.content) || fullText;
+              aiRow.bubble.innerHTML = RGUKT.renderSafeMarkdown(finalContent);
+              aiRow.renderMeta(finalContent, finalMode, msgObj && msgObj.created_at);
+              scrollBottom();
+            } else if (eventName === "error") {
+              RGUKT.showToast(data.detail || "Stream interrupted.", "error");
+            }
+          }
+        }
+
+        if (!fullText) {
+          aiRow.renderMeta("", "gemini_error_fallback", new Date().toISOString());
+        }
+        await loadSessions();
+      } catch (err) {
+        const msg = `Sorry, I couldn't complete that request (${err.message}). Please try again.`;
+        aiRow.bubble.innerHTML = RGUKT.renderSafeMarkdown(msg);
+        aiRow.renderMeta(msg, "gemini_error_fallback", new Date().toISOString());
+        RGUKT.showToast(err.message, "error");
+      } finally {
+        state.streaming = false;
+        els.sendBtn.disabled = false;
+        els.promptInput.focus();
+      }
+    }
+
+    // Bind events
+    document.getElementById("newChatBtn").addEventListener("click", startNewChat);
+    document.getElementById("logoutBtn").addEventListener("click", () => RGUKT.logoutAndRedirect("/"));
+    els.clearChatBtn.addEventListener("click", async () => {
+      if (!state.sessionId) return;
+      if (!confirm("Clear all messages in this conversation?")) return;
+      try {
+        await RGUKT.apiFetch(`/api/sessions/${state.sessionId}/messages`, { method: "DELETE" });
+        els.messageStream.innerHTML = "";
+        els.chatTitle.textContent = "New Chat";
+        els.chatWelcome.classList.remove("hidden");
+        await loadSessions();
+        RGUKT.showToast("Conversation cleared.", "success");
+      } catch (err) {
+        RGUKT.showToast(err.message, "error");
+      }
+    });
+
+    els.chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendStreamingMessage();
+    });
+    els.promptInput.addEventListener("input", autoResize);
+    els.promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendStreamingMessage();
+      }
+    });
+
+    document.querySelectorAll("[data-prompt]").forEach((btn) => {
+      btn.addEventListener("click", () => sendStreamingMessage(btn.dataset.prompt));
+    });
+
+    async function init() {
+      const user = await RGUKT.fetchCurrentUser();
+      if (!user) {
+        window.location.href = "/login";
+        return;
+      }
+      state.user = user;
+      document.getElementById("sidebarUserName").textContent = user.full_name;
+      document.getElementById("sidebarUserMeta").textContent = user.role === "ADMIN" ? "Administrator" : (user.student_id || user.email);
+      if (user.role === "ADMIN") {
+        document.getElementById("brandHomeLink").href = "/admin";
+        document.getElementById("dashNavLink").href = "/admin";
+      }
+
+      const health = await RGUKT.apiFetch("/api/health");
+      if (health.gemini_configured) {
+        els.statusBadge.className = "badge badge-success";
+        els.statusText.textContent = "AI Ready";
+        els.statusBadge.title = `Model: ${health.gemini_model}`;
+      } else {
+        els.statusBadge.className = "badge badge-warning";
+        els.statusText.textContent = "Retrieval Mode";
+      }
+
+      await loadSessions();
+
+      // Handle URL query params (?session=12 or ?q=...)
+      const params = new URLSearchParams(window.location.search);
+      const sessionParam = params.get("session");
+      const queryParam = params.get("q");
+      if (sessionParam) {
+        await openSession(Number(sessionParam));
+      } else if (queryParam) {
+        await sendStreamingMessage(queryParam);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

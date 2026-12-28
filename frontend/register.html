@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Registration — RGUKT RK Valley Smart Student Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="auth-page">
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <a class="brand-link" href="/">
+        <img class="brand-logo-img" src="/static/images/rgukt-logo.png" alt="RGUKT College Logo" />
+        <div class="brand-text-block">
+          <p class="brand-title">RGUKT RK Valley</p>
+          <p class="brand-subtitle">Smart Student Assistant</p>
+        </div>
+      </a>
+      <nav class="nav-actions">
+        <a class="btn btn-soft btn-sm" href="/">Home</a>
+        <a class="btn btn-outline btn-sm" href="/login">Student Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card">
+      <h2>Student Registration</h2>
+      <p class="auth-subtitle">Create your personal student account to chat with the AI assistant and save your conversation history.</p>
+
+      <div id="errorAlert" class="alert-box alert-error hidden" role="alert"></div>
+
+      <form id="registerForm" novalidate>
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input class="input-control" id="fullName" type="text" required minlength="2" maxlength="120" placeholder="Enter your full name" />
+        </div>
+
+        <div class="form-group">
+          <label for="studentId">Student ID</label>
+          <input class="input-control" id="studentId" type="text" required minlength="3" maxlength="40" placeholder="e.g., R200123" />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input class="input-control" id="email" type="email" required maxlength="160" autocomplete="email" placeholder="your.name@rgukt.in" />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password (minimum 8 characters)</label>
+          <div class="password-wrap">
+            <input class="input-control" id="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Create a strong password" />
+            <button class="toggle-pw-btn" type="button" data-toggle-password="password">Show</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <div class="password-wrap">
+            <input class="input-control" id="confirmPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter your password" />
+            <button class="toggle-pw-btn" type="button" data-toggle-password="confirmPassword">Show</button>
+          </div>
+        </div>
+
+        <button id="submitBtn" class="btn btn-primary btn-block" type="submit">Create Student Account</button>
+      </form>
+
+      <div class="auth-footer-links">
+        <p>Already have an account? <a href="/login"><strong>Sign in here</strong></a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>RGUKT RK Valley — Smart Student Assistant</p>
+  </footer>
+
+  <script src="/static/common.js"></script>
+  <script>
+    RGUKT.setupPasswordToggles();
+
+    const form = document.getElementById("registerForm");
+    const errBox = document.getElementById("errorAlert");
+    const submitBtn = document.getElementById("submitBtn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.classList.add("hidden");
+
+      const payload = {
+        full_name: document.getElementById("fullName").value.trim(),
+        student_id: document.getElementById("studentId").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value,
+        confirm_password: document.getElementById("confirmPassword").value,
+      };
+
+      if (!payload.full_name || !payload.student_id || !payload.email) {
+        errBox.textContent = "Please fill in all required fields.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (payload.password.length < 8) {
+        errBox.textContent = "Password must be at least 8 characters long.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (payload.password !== payload.confirm_password) {
+        errBox.textContent = "Password and confirm password do not match.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating account...";
+      try {
+        const res = await RGUKT.apiFetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        window.location.href = res.redirect_url || "/dashboard";
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create Student Account";
+      }
+    });
+  </script>
+</body>
+</html>

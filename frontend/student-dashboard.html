@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard — RGUKT RK Valley Smart Student Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Student navigation">
+      <div class="sidebar-brand-row">
+        <a class="brand-link" href="/dashboard">
+          <img class="brand-logo-img sm" src="/static/images/rgukt-logo.png" alt="RGUKT College Logo" />
+          <div class="brand-text-block">
+            <p class="brand-title">RGUKT RK Valley</p>
+            <p class="brand-subtitle">Smart Student Assistant</p>
+          </div>
+        </a>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" type="button" data-section="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <a class="nav-item" href="/chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke-linejoin="round"/></svg>
+          <span>AI Chatbot</span>
+        </a>
+        <a class="nav-item" href="/documents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Study Materials</span>
+        </a>
+        <button class="nav-item" type="button" data-section="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
+          <span>Chat History</span>
+        </button>
+        <button class="nav-item" type="button" data-section="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0" stroke-linecap="round"/></svg>
+          <span>My Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <div id="sidebarUserName" class="user-mini-name">Student</div>
+          <div id="sidebarUserMeta" class="user-mini-meta">—</div>
+        </div>
+        <button id="logoutBtn" class="btn btn-soft btn-sm btn-block" type="button">Logout</button>
+      </div>
+    </aside>
+
+    <main class="portal-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open sidebar">☰</button>
+          <div>
+            <h1 class="topbar-title">Student Dashboard</h1>
+            <div class="topbar-sub">IIIT RGUKT RK Valley · Academic Support Portal</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <a class="btn btn-primary btn-sm" href="/chat">Ask AI Assistant</a>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <!-- Overview Section -->
+        <section id="section-overview" class="section-view">
+          <div class="welcome-banner">
+            <div>
+              <h2 id="welcomeHeading">Welcome back!</h2>
+              <p>Ask academic questions, revise CS concepts, or search verified campus circulars uploaded by administrators.</p>
+            </div>
+            <a class="btn btn-outline" style="background:#fff;border-color:#fff;" href="/chat">Start New Chat</a>
+          </div>
+
+          <div class="stats-grid" style="margin-top:20px;">
+            <div class="stat-card">
+              <div class="stat-label">My Chat Sessions</div>
+              <div id="statSessions" class="stat-value">0</div>
+              <div class="stat-sub">Saved securely in SQLite</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Study Materials</div>
+              <div id="statDocs" class="stat-value">0</div>
+              <div class="stat-sub">Admin-verified PDFs</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Verified FAQs</div>
+              <div id="statFaqs" class="stat-value">0</div>
+              <div class="stat-sub">Built-in campus guidance</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">AI Status</div>
+              <div id="statAiText" class="stat-value" style="font-size:1.25rem;margin-top:10px;">Checking...</div>
+              <div id="statAiSub" class="stat-sub">Fast streaming assistant</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid" style="margin-top:20px;">
+            <article class="panel-card">
+              <div class="panel-header">
+                <h3>Recent Chat History</h3>
+                <a class="btn btn-soft btn-sm" href="/chat">Open Chatbot</a>
+              </div>
+              <div id="recentChatsList" class="item-list">
+                <div class="empty-state">No conversations yet. Start asking questions!</div>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-header">
+                <h3>Available Study Materials</h3>
+                <a class="btn btn-soft btn-sm" href="/documents">View Library</a>
+              </div>
+              <div id="recentDocsList" class="item-list">
+                <div class="empty-state">No PDFs have been uploaded by admins yet.</div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel-card" style="margin-top:20px;">
+            <div class="panel-header">
+              <h3>Quick Academic Prompts</h3>
+            </div>
+            <div class="suggestion-grid">
+              <a class="suggestion-card" href="/chat?q=Explain+Python+programming+basics+with+examples">
+                <strong>Explain Python programming</strong>
+                <span>Variables, loops, functions, and lists</span>
+              </a>
+              <a class="suggestion-card" href="/chat?q=Help+me+understand+Operating+Systems+process+scheduling">
+                <strong>Operating Systems help</strong>
+                <span>Process scheduling, threads, and deadlocks</span>
+              </a>
+              <a class="suggestion-card" href="/chat?q=What+are+the+available+study+materials%3F">
+                <strong>Available study materials</strong>
+                <span>Find official documents uploaded by admins</span>
+              </a>
+              <a class="suggestion-card" href="/chat?q=Explain+SQL+JOINs+with+a+simple+example">
+                <strong>Master SQL &amp; DBMS</strong>
+                <span>INNER, LEFT, and RIGHT JOINs explained</span>
+              </a>
+            </div>
+          </article>
+        </section>
+
+        <!-- Chat History Section -->
+        <section id="section-history" class="section-view hidden">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>My Chat History</h3>
+              <a class="btn btn-primary btn-sm" href="/chat">+ New Chat</a>
+            </div>
+            <div id="fullHistoryList" class="item-list">
+              <div class="empty-state">Loading chat history...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="section-profile" class="section-view hidden">
+          <div class="panel-card" style="max-width:620px;">
+            <div class="panel-header">
+              <h3>My Student Profile</h3>
+              <span class="badge badge-maroon">STUDENT</span>
+            </div>
+            <div class="item-list">
+              <div class="list-row">
+                <span class="list-row-meta">Full Name</span>
+                <strong id="profName">—</strong>
+              </div>
+              <div class="list-row">
+                <span class="list-row-meta">Student ID</span>
+                <strong id="profStudentId">—</strong>
+              </div>
+              <div class="list-row">
+                <span class="list-row-meta">Email Address</span>
+                <strong id="profEmail">—</strong>
+              </div>
+              <div class="list-row">
+                <span class="list-row-meta">Account Created</span>
+                <strong id="profCreated">—</strong>
+              </div>
+              <div class="list-row">
+                <span class="list-row-meta">Last Login</span>
+                <strong id="profLastLogin">—</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/common.js"></script>
+  <script>
+    const drawer = RGUKT.setupMobileDrawer();
+    document.getElementById("logoutBtn").addEventListener("click", () => RGUKT.logoutAndRedirect("/"));
+
+    // Section switcher
+    document.querySelectorAll("[data-section]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.section;
+        document.querySelectorAll("[data-section]").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".section-view").forEach((view) => {
+          view.classList.toggle("hidden", view.id !== `section-${target}`);
+        });
+        if (drawer) drawer.close();
+      });
+    });
+
+    function renderChatRows(container, sessions, limit) {
+      const slice = limit ? sessions.slice(0, limit) : sessions;
+      if (!slice.length) {
+        container.innerHTML = `<div class="empty-state">No conversations yet. <a href="/chat">Start a new chat</a>.</div>`;
+        return;
+      }
+      container.innerHTML = slice.map((s) => `
+        <div class="list-row">
+          <div style="min-width:0;">
+            <div class="list-row-title">${RGUKT.escapeHtml(s.title)}</div>
+            <div class="list-row-meta">${s.message_count} messages · Updated ${RGUKT.formatDateTime(s.updated_at)}</div>
+          </div>
+          <a class="btn btn-outline btn-sm" href="/chat?session=${s.id}">Open</a>
+        </div>
+      `).join("");
+    }
+
+    async function init() {
+      const user = await RGUKT.fetchCurrentUser();
+      if (!user) {
+        window.location.href = "/login";
+        return;
+      }
+
+      document.getElementById("sidebarUserName").textContent = user.full_name;
+      document.getElementById("sidebarUserMeta").textContent = user.student_id || user.email;
+      document.getElementById("welcomeHeading").textContent = `Welcome, ${user.full_name}!`;
+      document.getElementById("profName").textContent = user.full_name;
+      document.getElementById("profStudentId").textContent = user.student_id || "—";
+      document.getElementById("profEmail").textContent = user.email;
+      document.getElementById("profCreated").textContent = RGUKT.formatDate(user.created_at);
+      document.getElementById("profLastLogin").textContent = RGUKT.formatDateTime(user.last_login_at);
+
+      try {
+        const [health, sessions, docs] = await Promise.all([
+          RGUKT.apiFetch("/api/health"),
+          RGUKT.apiFetch("/api/sessions"),
+          RGUKT.apiFetch("/api/documents"),
+        ]);
+
+        document.getElementById("statSessions").textContent = String(sessions.length);
+        document.getElementById("statDocs").textContent = String(docs.length);
+        document.getElementById("statFaqs").textContent = String(health.faq_count ?? 0);
+        document.getElementById("statAiText").textContent = health.gemini_configured ? "Online" : "Retrieval";
+        document.getElementById("statAiSub").textContent = health.gemini_configured
+          ? `Model: ${health.gemini_model}`
+          : "API key not configured";
+
+        renderChatRows(document.getElementById("recentChatsList"), sessions, 4);
+        renderChatRows(document.getElementById("fullHistoryList"), sessions, null);
+
+        const docBox = document.getElementById("recentDocsList");
+        if (!docs.length) {
+          docBox.innerHTML = `<div class="empty-state">No PDFs have been uploaded by administrators yet.</div>`;
+        } else {
+          docBox.innerHTML = docs.slice(0, 4).map((d) => `
+            <div class="list-row">
+              <div style="min-width:0;">
+                <div class="list-row-title">${RGUKT.escapeHtml(d.original_filename)}</div>
+                <div class="list-row-meta">${d.page_count} pages · ${RGUKT.formatBytes(d.file_size_bytes)}</div>
+              </div>
+              <a class="btn btn-soft btn-sm" href="/api/documents/${d.id}/download">Download</a>
+            </div>
+          `).join("");
+        }
+      } catch (err) {
+        RGUKT.showToast(err.message, "error");
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

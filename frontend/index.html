@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RGUKT RK Valley — Smart Student Assistant</title>
+  <meta name="description" content="Official-style AI student query and study materials portal for IIIT RGUKT RK Valley." />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <a class="brand-link" href="/">
+        <img class="brand-logo-img" src="/static/images/rgukt-logo.png" alt="RGUKT College Logo" />
+        <div class="brand-text-block">
+          <p class="brand-title">RGUKT RK Valley</p>
+          <p class="brand-subtitle">Smart Student Assistant</p>
+        </div>
+      </a>
+      <nav class="nav-actions" aria-label="Portal navigation">
+        <a class="btn btn-outline btn-sm" href="/login">Student Login</a>
+        <a class="btn btn-primary btn-sm" href="/admin/login">Admin Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="landing-hero">
+      <div class="hero-inner">
+        <div>
+          <span class="hero-kicker">IIIT RGUKT RK Valley · Student Support Portal</span>
+          <h1>Your AI-Powered Academic &amp; Campus Query Assistant</h1>
+          <p class="hero-lead">
+            Get instant study help, explore verified campus FAQs, and search official circulars uploaded by administrators — with clear page-level source citations and zero invented policies.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="/login">Student Login</a>
+            <a class="btn btn-outline btn-lg" href="/register">Create Student Account</a>
+            <a class="btn btn-soft btn-lg" href="/admin/login">Admin Login</a>
+          </div>
+          <p class="hero-note">
+            Official rules, fees, and exam dates are answered strictly from verified FAQs and admin-uploaded PDF circulars.
+          </p>
+        </div>
+
+        <aside class="hero-card" aria-label="Portal highlights">
+          <h3>What Students Can Do</h3>
+          <ul class="hero-checklist">
+            <li>
+              <span class="check-icon">✓</span>
+              <span>Ask programming, DSA, OS, DBMS, math, and exam preparation questions with streaming AI answers.</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span>Search and download official study materials &amp; circulars published by campus administrators.</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span>View exact PDF filenames and page numbers cited underneath grounded responses.</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span>Save and revisit your personal chat history securely anytime after logging in.</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="landing-section">
+      <div class="section-header">
+        <h2>Built for Reliable Academic Assistance</h2>
+        <p>Designed like a clean university support portal with strong security, verified knowledge grounding, and fast streaming replies.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Streaming AI Chatbot</h3>
+          <p>Powered by Google Gemini with progressive streaming responses, conversation history, copy buttons, and smart fallback during outages.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+              <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>Verified PDF Knowledge Base</h3>
+          <p>Only authorized administrators upload official PDFs. Text is extracted with PyMuPDF and cited with exact filenames and page numbers.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linejoin="round"/>
+              <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Role-Based Security</h3>
+          <p>Separate Student and Admin logins, bcrypt password hashing, server-verified HttpOnly sessions, and strict backend access control.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Academic & Study Materials Band -->
+    <section class="info-band">
+      <div class="landing-section">
+        <div class="info-split">
+          <div class="info-box">
+            <h3>Academic Assistance</h3>
+            <p>
+              Whether you are revising C, Python, SQL, Operating Systems, Data Structures, or core engineering concepts, the Smart Student Assistant explains topics clearly with structured examples.
+            </p>
+            <a class="btn btn-primary btn-sm" href="/login">Open Student Portal</a>
+          </div>
+
+          <div class="info-box">
+            <h3>Study Material &amp; Document Library</h3>
+            <p>
+              Browse, search, and download official notices, syllabi, and reference documents uploaded by RGUKT RK Valley administrators — and ask the AI assistant questions directly against them.
+            </p>
+            <a class="btn btn-outline btn-sm" href="/register">Register as a Student</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>RGUKT RK Valley — Smart Student Assistant</strong></p>
+    <p>Always verify official deadlines, fees, and university policies against official RGUKT RK Valley circulars.</p>
+  </footer>
+</body>
+</html>
